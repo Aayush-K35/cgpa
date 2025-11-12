@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GPA Calculator - Glassmorphism</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Light Mode Colors */
+            --bg-gradient-1: #667eea;
+            --bg-gradient-2: #764ba2;
+            --bg-gradient-3: #f093fb;
+            --bg-gradient-4: #4facfe;
+            --glass-bg: rgba(255, 255, 255, 0.12);
+            --glass-border: rgba(255, 255, 255, 0.18);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.8);
+            --input-bg: rgba(255, 255, 255, 0.08);
+            --input-border: rgba(255, 255, 255, 0.2);
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --accent-glow: rgba(102, 126, 234, 0.4);
+            --success-color: #4ade80;
+            --warning-color: #fbbf24;
+            --error-color: #f87171;
+        }
+
+        [data-theme="light"] {
+            --bg-gradient-1: #a8c0ff;
+            --bg-gradient-2: #fbc2eb;
+            --bg-gradient-3: #ffecd2;
+            --bg-gradient-4: #a1c4fd;
+            --glass-bg: rgba(255, 255, 255, 0.5);
+            --glass-border: rgba(255, 255, 255, 0.8);
+            --text-primary: #1e293b;
+            --text-secondary: rgba(30, 41, 59, 0.7);
+            --input-bg: rgba(255, 255, 255, 0.6);
+            --input-border: rgba(255, 255, 255, 0.9);
+            --shadow-color: rgba(0, 0, 0, 0.05);
+            --accent-glow: rgba(161, 196, 253, 0.6);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(-45deg, var(--bg-gradient-1), var(--bg-gradient-2), var(--bg-gradient-3), var(--bg-gradient-4));
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px var(--shadow-color);
+            border-radius: 24px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px var(--shadow-color), 0 0 30px var(--accent-glow);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            font-weight: 300;
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            transition: transform 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1) rotate(20deg);
+        }
+
+        .theme-toggle:active {
+            transform: scale(0.95);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .tab {
+            padding: 1rem 2rem;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            opacity: 0.7;
+        }
+
+        .tab:hover {
+            opacity: 0.9;
+        }
+
+        .tab.active {
+            opacity: 1;
+            box-shadow: 0 8px 32px var(--shadow-color), 0 0 40px var(--accent-glow);
+        }
+
+        /* Content Sections */
+        .content-section {
+            display: none;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Cards */
+        .card {
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--text-primary);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+            transform: scale(1.01);
+        }
+
+        input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.875rem 1.75rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--glass-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px var(--shadow-color), 0 0 20px var(--accent-glow);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .btn-add {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 8px 25px var(--shadow-color);
+            }
+            50% {
+                box-shadow: 0 8px 25px var(--shadow-color), 0 0 25px var(--accent-glow);
+            }
+        }
+
+        .btn-delete {
+            background: rgba(248, 113, 113, 0.2);
+            color: var(--error-color);
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+            border: 1px solid rgba(248, 113, 113, 0.3);
+        }
+
+        .btn-delete:hover {
+            background: rgba(248, 113, 113, 0.3);
+            transform: scale(1.05);
+        }
+
+        /* Subject Card */
+        .subject-card {
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 1rem;
+            align-items: end;
+            animation: slideInLeft 0.4s ease-out;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Results Display */
+        .results {
+            padding: 2.5rem;
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .gpa-display {
+            font-size: 4rem;
+            font-weight: 700;
+            margin: 1rem 0;
+            text-shadow: 0 4px 20px var(--accent-glow);
+            animation: numberPop 0.5s ease-out;
+        }
+
+        @keyframes numberPop {
+            0% {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .results h3 {
+            font-size: 1.2rem;
+            font-weight: 400;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .stat-card {
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Grade Reference */
+        .grade-reference {
+            margin-top: 2rem;
+        }
+
+        .reference-toggle {
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            transition: color 0.3s ease;
+        }
+
+        .reference-toggle:hover {
+            color: var(--text-primary);
+        }
+
+        .reference-content {
+            display: none;
+            margin-top: 1rem;
+            padding: 1.5rem;
+            animation: fadeInUp 0.3s ease-out;
+        }
+
+        .reference-content.show {
+            display: block;
+        }
+
+        .grade-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .grade-table th,
+        .grade-table td {
+            padding: 0.875rem;
+            text-align: left;
+            border-bottom: 1px solid var(--input-border);
+        }
+
+        .grade-table th {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .grade-table td {
+            color: var(--text-secondary);
+        }
+
+        /* Previous Semesters */
+        .semester-list {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .semester-item {
+            padding: 1rem;
+            display: grid;
+            grid-template-columns: auto 1fr 1fr auto;
+            gap: 1rem;
+            align-items: center;
+            animation: slideInLeft 0.4s ease-out;
+        }
+
+        /* Target GPA Indicator */
+        .difficulty-indicator {
+            padding: 1.5rem;
+            margin-top: 2rem;
+            text-align: center;
+            border-radius: 16px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .difficulty-indicator.achievable {
+            background: rgba(74, 222, 128, 0.15);
+            border: 2px solid rgba(74, 222, 128, 0.3);
+            color: var(--success-color);
+        }
+
+        .difficulty-indicator.challenging {
+            background: rgba(251, 191, 36, 0.15);
+            border: 2px solid rgba(251, 191, 36, 0.3);
+            color: var(--warning-color);
+        }
+
+        .difficulty-indicator.impossible {
+            background: rgba(248, 113, 113, 0.15);
+            border: 2px solid rgba(248, 113, 113, 0.3);
+            color: var(--error-color);
+        }
+
+        .difficulty-indicator h4 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        /* Info Tooltip */
+        .info-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--input-bg);
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            cursor: help;
+            margin-left: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .info-icon:hover {
+            background: var(--glass-bg);
+            transform: scale(1.1);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .header p {
+                font-size: 1rem;
+            }
+
+            .subject-card {
+                grid-template-columns: 1fr;
+            }
+
+            .gpa-display {
+                font-size: 3rem;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .tab {
+                width: 100%;
+                text-align: center;
+            }
+
+            .theme-toggle {
+                top: 1rem;
+                right: 1rem;
+                width: 44px;
+                height: 44px;
+            }
+
+            .semester-item {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 1.5rem;
+            }
+        }
+
+        /* Breakdown List */
+        .breakdown-list {
+            margin-top: 1.5rem;
+            text-align: left;
+        }
+
+        .breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            background: var(--input-bg);
+            border-radius: 8px;
+            backdrop-filter: blur(5px);
+        }
+
+        .formula-display {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: var(--input-bg);
+            border-radius: 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            text-align: center;
+            overflow-x: auto;
+        }
+
+        /* Credits Counter */
+        .credits-counter {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: var(--input-bg);
+            border-radius: 12px;
+            font-weight: 500;
+        }
+
+        .counter-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .counter-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .counter-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+    <div class="theme-toggle glass" onclick="toggleTheme()" title="Toggle Theme">
+        <span id="themeIcon">🌙</span>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>✨ GPA Calculator</h1>
+            <p>Modern academic planning tool</p>
+        </div>
+
+        <div class="tabs">
+            <div class="tab glass active" onclick="switchTab('semester')">
+                📚 Semester GPA
+            </div>
+            <div class="tab glass" onclick="switchTab('cgpa')">
+                🎓 CGPA Calculator
+            </div>
+            <div class="tab glass" onclick="switchTab('target')">
+                🎯 Target GPA
+            </div>
+        </div>
+
+        <!-- Semester GPA Section -->
+        <div id="semester-section" class="content-section active">
+            <div class="card glass">
+                <div class="card-header">
+                    <h2>Current Semester</h2>
+                    <button class="btn btn-primary btn-add" onclick="addSubject()">
+                        + Add Subject
+                    </button>
+                </div>
+
+                <div class="form-group">
+                    <label>Semester Number</label>
+                    <select id="semesterNumber">
+                        <option value="1">Semester 1</option>
+                        <option value="2">Semester 2</option>
+                        <option value="3">Semester 3</option>
+                        <option value="4">Semester 4</option>
+                        <option value="5">Semester 5</option>
+                        <option value="6">Semester 6</option>
+                        <option value="7">Semester 7</option>
+                        <option value="8">Semester 8</option>
+                    </select>
+                </div>
+
+                <div id="subjects-container">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📝</div>
+                        <p>No subjects added yet. Click "Add Subject" to begin.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="semester-results" style="display: none;">
+                <div class="results glass">
+                    <h3>Semester GPA</h3>
+                    <div class="gpa-display" id="semesterGPADisplay">0.00</div>
+                    
+                    <div class="credits-counter">
+                        <div class="counter-item">
+                            <div class="counter-value" id="subjectCount">0</div>
+                            <div class="counter-label">Subjects</div>
+                        </div>
+                        <div class="counter-item">
+                            <div class="counter-value" id="totalCredits">0</div>
+                            <div class="counter-label">Total Credits</div>
+                        </div>
+                    </div>
+
+                    <div class="breakdown-list" id="semesterBreakdown"></div>
+
+                    <div class="formula-display">
+                        GPA = Σ(Grade Points × Credits) / Total Credits
+                    </div>
+                </div>
+            </div>
+
+            <div class="grade-reference">
+                <div class="reference-toggle" onclick="toggleReference()">
+                    <span id="referenceIcon">▶</span>
+                    <span>Grade Reference Table</span>
+                </div>
+                <div class="reference-content glass" id="referenceContent">
+                    <table class="grade-table">
+                        <thead>
+                            <tr>
+                                <th>Grade</th>
+                                <th>Grade Points</th>
+                                <th>Percentage Range</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>O</strong></td>
+                                <td>10</td>
+                                <td>90-100%</td>
+                            </tr>
+                            <tr>
+                                <td><strong>E</strong></td>
+                                <td>9</td>
+                                <td>80-89%</td>
+                            </tr>
+                            <tr>
+                                <td><strong>A</strong></td>
+                                <td>8</td>
+                                <td>70-79%</td>
+                            </tr>
+                            <tr>
+                                <td><strong>B</strong></td>
+                                <td>7</td>
+                                <td>60-69%</td>
+                            </tr>
+                            <tr>
+                                <td><strong>C</strong></td>
+                                <td>6</td>
+                                <td>50-59%</td>
+                            </tr>
+                            <tr>
+                                <td><strong>D</strong></td>
+                                <td>5</td>
+                                <td>40-49%</td>
+                            </tr>
+                            <tr>
+                                <td><strong>F</strong></td>
+                                <td>0</td>
+                                <td>Below 40%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- CGPA Calculator Section -->
+        <div id="cgpa-section" class="content-section">
+            <div class="card glass">
+                <h2 style="margin-bottom: 1.5rem;">Current Semester</h2>
+                <div id="cgpa-current-subjects">
+                    <button class="btn btn-primary btn-add" onclick="addCGPASubject()">
+                        + Add Subject
+                    </button>
+                    <div id="cgpa-subjects-container" style="margin-top: 1rem;">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📚</div>
+                            <p>Add subjects for current semester</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card glass">
+                <div class="card-header">
+                    <h2>Previous Semesters</h2>
+                    <button class="btn btn-primary" onclick="addPreviousSemester()">
+                        + Add Semester
+                    </button>
+                </div>
+                <div id="previous-semesters" class="semester-list">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📖</div>
+                        <p>Add previous semester data</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="cgpa-results" style="display: none;">
+                <div class="results glass">
+                    <h3>Cumulative GPA</h3>
+                    <div class="gpa-display" id="cgpaDisplay">0.00</div>
+                    
+                    <div class="results-grid">
+                        <div class="stat-card glass">
+                            <div class="stat-value" id="currentSemGPA">0.00</div>
+                            <div class="stat-label">Current Semester GPA</div>
+                        </div>
+                        <div class="stat-card glass">
+                            <div class="stat-value" id="totalCGPACredits">0</div>
+                            <div class="stat-label">Total Credits Earned</div>
+                        </div>
+                        <div class="stat-card glass">
+                            <div class="stat-value" id="semestersCompleted">0</div>
+                            <div class="stat-label">Semesters Completed</div>
+                        </div>
+                    </div>
+
+                    <div class="formula-display">
+                        CGPA = Σ(Semester GPA × Credits) / Total Credits Earned
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Target GPA Section -->
+        <div id="target-section" class="content-section">
+            <div class="card glass">
+                <h2 style="margin-bottom: 1.5rem;">Target GPA Calculator</h2>
+                
+                <div class="form-group">
+                    <label>
+                        Current CGPA
+                        <span class="info-icon" title="Your current cumulative GPA">i</span>
+                    </label>
+                    <input type="number" id="currentCGPA" placeholder="e.g., 7.5" step="0.01" min="0" max="10" oninput="calculateTargetGPA()">
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        Credits Completed So Far
+                        <span class="info-icon" title="Total credits you've earned">i</span>
+                    </label>
+                    <input type="number" id="creditsCompleted" placeholder="e.g., 80" step="1" min="0" oninput="calculateTargetGPA()">
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        Total Course Credits
+                        <span class="info-icon" title="Total credits for entire program (e.g., 160 for 4 years)">i</span>
+                    </label>
+                    <input type="number" id="totalCourseCredits" placeholder="e.g., 160" step="1" min="0" oninput="calculateTargetGPA()">
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        Target/Desired CGPA
+                        <span class="info-icon" title="Your goal CGPA">i</span>
+                    </label>
+                    <input type="number" id="targetCGPA" placeholder="e.g., 8.5" step="0.01" min="0" max="10" oninput="calculateTargetGPA()">
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        Semesters Remaining (Optional)
+                        <span class="info-icon" title="How many semesters left">i</span>
+                    </label>
+                    <input type="number" id="semestersRemaining" placeholder="e.g., 4" step="1" min="1" oninput="calculateTargetGPA()">
+                </div>
+            </div>
+
+            <div id="target-results" style="display: none;">
+                <div class="results glass">
+                    <h3>Required Future GPA</h3>
+                    <div class="gpa-display" id="requiredGPADisplay">0.00</div>
+                    
+                    <div class="results-grid">
+                        <div class="stat-card glass">
+                            <div class="stat-value" id="creditsRemaining">0</div>
+                            <div class="stat-label">Credits Remaining</div>
+                        </div>
+                        <div class="stat-card glass">
+                            <div class="stat-value" id="perSemesterGPA">--</div>
+                            <div class="stat-label">Per Semester Average</div>
+                        </div>
+                    </div>
+
+                    <div id="difficultyIndicator" class="difficulty-indicator">
+                        <h4 id="difficultyTitle">Assessment</h4>
+                        <p id="difficultyMessage">Message</p>
+                    </div>
+
+                    <div class="formula-display">
+                        Required GPA = (Target CGPA × Total Credits - Current CGPA × Credits Earned) / Credits Remaining
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        let currentTheme = 'dark';
+        let subjects = [];
+        let subjectCounter = 0;
+        let cgpaSubjects = [];
+        let cgpaSubjectCounter = 0;
+        let previousSemesters = [];
+        let semesterCounter = 0;
+
+        // Grade Conversion Logic
+        function parseGrade(gradeInput) {
+            const input = String(gradeInput).trim().toUpperCase();
+            
+            // Letter grade
+            const gradeMap = {
+                'O': 10,
+                'E': 9,
+                'A': 8,
+                'B': 7,
+                'C': 6,
+                'D': 5,
+                'F': 0
+            };
+            
+            if (gradeMap.hasOwnProperty(input)) {
+                return gradeMap[input];
+            }
+            
+            // Numeric grade
+            const numGrade = parseFloat(input);
+            if (!isNaN(numGrade)) {
+                if (numGrade >= 90) return 10;
+                if (numGrade >= 80) return 9;
+                if (numGrade >= 70) return 8;
+                if (numGrade >= 60) return 7;
+                if (numGrade >= 50) return 6;
+                if (numGrade >= 40) return 5;
+                return 0;
+            }
+            
+            return null;
+        }
+
+        // Theme Toggle
+        function toggleTheme() {
+            currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.body.setAttribute('data-theme', currentTheme);
+            document.getElementById('themeIcon').textContent = currentTheme === 'dark' ? '🌙' : '☀️';
+        }
+
+        // Tab Switching
+        function switchTab(tab) {
+            const tabs = document.querySelectorAll('.tab');
+            const sections = document.querySelectorAll('.content-section');
+            
+            tabs.forEach(t => t.classList.remove('active'));
+            sections.forEach(s => s.classList.remove('active'));
+            
+            event.target.closest('.tab').classList.add('active');
+            document.getElementById(`${tab}-section`).classList.add('active');
+        }
+
+        // Reference Toggle
+        function toggleReference() {
+            const content = document.getElementById('referenceContent');
+            const icon = document.getElementById('referenceIcon');
+            
+            if (content.classList.contains('show')) {
+                content.classList.remove('show');
+                icon.textContent = '▶';
+            } else {
+                content.classList.add('show');
+                icon.textContent = '▼';
+            }
+        }
+
+        // Semester GPA Functions
+        function addSubject() {
+            const container = document.getElementById('subjects-container');
+            
+            // Remove empty state
+            if (subjects.length === 0) {
+                container.innerHTML = '';
+            }
+            
+            const id = ++subjectCounter;
+            const subjectCard = document.createElement('div');
+            subjectCard.className = 'subject-card glass';
+            subjectCard.id = `subject-${id}`;
+            subjectCard.innerHTML = `
+                <div class="form-group">
+                    <label>Subject Name</label>
+                    <input type="text" placeholder="e.g., Mathematics" data-id="${id}" data-field="name">
+                </div>
+                <div class="form-group">
+                    <label>Credits</label>
+                    <input type="number" placeholder="Credits" min="1" max="6" data-id="${id}" data-field="credits" oninput="calculateSemesterGPA()">
+                </div>
+                <div class="form-group">
+                    <label>Grade</label>
+                    <input type="text" placeholder="O, E, A or 95, 85" data-id="${id}" data-field="grade" oninput="calculateSemesterGPA()">
+                </div>
+                <button class="btn btn-delete" onclick="removeSubject(${id})">✕</button>
+            `;
+            
+            container.appendChild(subjectCard);
+            subjects.push({ id, name: '', credits: 0, grade: '' });
+        }
+
+        function removeSubject(id) {
+            const element = document.getElementById(`subject-${id}`);
+            element.style.animation = 'fadeOut 0.3s ease-out';
+            
+            setTimeout(() => {
+                element.remove();
+                subjects = subjects.filter(s => s.id !== id);
+                
+                if (subjects.length === 0) {
+                    document.getElementById('subjects-container').innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📝</div>
+                            <p>No subjects added yet. Click "Add Subject" to begin.</p>
+                        </div>
+                    `;
+                    document.getElementById('semester-results').style.display = 'none';
+                }
+                
+                calculateSemesterGPA();
+            }, 300);
+        }
+
+        function calculateSemesterGPA() {
+            let totalPoints = 0;
+            let totalCredits = 0;
+            let validSubjects = 0;
+            const breakdown = [];
+            
+            document.querySelectorAll('#subjects-container .subject-card').forEach(card => {
+                const inputs = card.querySelectorAll('input');
+                const name = inputs[0].value || 'Unnamed';
+                const credits = parseFloat(inputs[1].value) || 0;
+                const gradeInput = inputs[2].value;
+                const gradePoints = parseGrade(gradeInput);
+                
+                if (credits > 0 && gradePoints !== null) {
+                    totalPoints += gradePoints * credits;
+                    totalCredits += credits;
+                    validSubjects++;
+                    breakdown.push({ name, credits, gradePoints });
+                }
+            });
+            
+            if (totalCredits > 0) {
+                const gpa = (totalPoints / totalCredits).toFixed(2);
+                document.getElementById('semesterGPADisplay').textContent = gpa;
+                document.getElementById('subjectCount').textContent = validSubjects;
+                document.getElementById('totalCredits').textContent = totalCredits;
+                
+                // Update breakdown
+                const breakdownContainer = document.getElementById('semesterBreakdown');
+                breakdownContainer.innerHTML = breakdown.map(s => `
+                    <div class="breakdown-item">
+                        <span>${s.name}</span>
+                        <span>${s.gradePoints} × ${s.credits} = ${(s.gradePoints * s.credits).toFixed(1)}</span>
+                    </div>
+                `).join('');
+                
+                document.getElementById('semester-results').style.display = 'block';
+            } else {
+                document.getElementById('semester-results').style.display = 'none';
+            }
+        }
+
+        // CGPA Calculator Functions
+        function addCGPASubject() {
+            const container = document.getElementById('cgpa-subjects-container');
+            
+            if (cgpaSubjects.length === 0) {
+                container.innerHTML = '';
+            }
+            
+            const id = ++cgpaSubjectCounter;
+            const subjectCard = document.createElement('div');
+            subjectCard.className = 'subject-card glass';
+            subjectCard.id = `cgpa-subject-${id}`;
+            subjectCard.innerHTML = `
+                <div class="form-group">
+                    <label>Subject Name</label>
+                    <input type="text" placeholder="e.g., Physics" data-cgpa-id="${id}" data-field="name">
+                </div>
+                <div class="form-group">
+                    <label>Credits</label>
+                    <input type="number" placeholder="Credits" min="1" max="6" data-cgpa-id="${id}" data-field="credits" oninput="calculateCGPA()">
+                </div>
+                <div class="form-group">
+                    <label>Grade</label>
+                    <input type="text" placeholder="O, E, A or 95, 85" data-cgpa-id="${id}" data-field="grade" oninput="calculateCGPA()">
+                </div>
+                <button class="btn btn-delete" onclick="removeCGPASubject(${id})">✕</button>
+            `;
+            
+            container.appendChild(subjectCard);
+            cgpaSubjects.push({ id, name: '', credits: 0, grade: '' });
+        }
+
+        function removeCGPASubject(id) {
+            const element = document.getElementById(`cgpa-subject-${id}`);
+            element.remove();
+            cgpaSubjects = cgpaSubjects.filter(s => s.id !== id);
+            
+            if (cgpaSubjects.length === 0) {
+                document.getElementById('cgpa-subjects-container').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📚</div>
+                        <p>Add subjects for current semester</p>
+                    </div>
+                `;
+            }
+            
+            calculateCGPA();
+        }
+
+        function addPreviousSemester() {
+            const container = document.getElementById('previous-semesters');
+            
+            if (previousSemesters.length === 0) {
+                container.innerHTML = '';
+            }
+            
+            const id = ++semesterCounter;
+            const semesterItem = document.createElement('div');
+            semesterItem.className = 'semester-item glass';
+            semesterItem.id = `semester-${id}`;
+            semesterItem.innerHTML = `
+                <strong>Sem ${id}</strong>
+                <div class="form-group">
+                    <label>GPA</label>
+                    <input type="number" placeholder="GPA" min="0" max="10" step="0.01" data-sem-id="${id}" data-field="gpa" oninput="calculateCGPA()">
+                </div>
+                <div class="form-group">
+                    <label>Credits</label>
+                    <input type="number" placeholder="Credits" min="1" data-sem-id="${id}" data-field="credits" oninput="calculateCGPA()">
+                </div>
+                <button class="btn btn-delete" onclick="removeSemester(${id})">✕</button>
+            `;
+            
+            container.appendChild(semesterItem);
+            previousSemesters.push({ id, gpa: 0, credits: 0 });
+        }
+
+        function removeSemester(id) {
+            const element = document.getElementById(`semester-${id}`);
+            element.remove();
+            previousSemesters = previousSemesters.filter(s => s.id !== id);
+            
+            if (previousSemesters.length === 0) {
+                document.getElementById('previous-semesters').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📖</div>
+                        <p>Add previous semester data</p>
+                    </div>
+                `;
+            }
+            
+            calculateCGPA();
+        }
+
+        function calculateCGPA() {
+            // Calculate current semester GPA
+            let currentPoints = 0;
+            let currentCredits = 0;
+            
+            document.querySelectorAll('#cgpa-subjects-container .subject-card').forEach(card => {
+                const inputs = card.querySelectorAll('input');
+                const credits = parseFloat(inputs[1].value) || 0;
+                const gradeInput = inputs[2].value;
+                const gradePoints = parseGrade(gradeInput);
+                
+                if (credits > 0 && gradePoints !== null) {
+                    currentPoints += gradePoints * credits;
+                    currentCredits += credits;
+                }
+            });
+            
+            const currentSemGPA = currentCredits > 0 ? currentPoints / currentCredits : 0;
+            
+            // Get previous semesters data
+            let previousPoints = 0;
+            let previousCredits = 0;
+            let validSemesters = 0;
+            
+            document.querySelectorAll('#previous-semesters .semester-item').forEach(item => {
+                const inputs = item.querySelectorAll('input');
+                const gpa = parseFloat(inputs[0].value) || 0;
+                const credits = parseFloat(inputs[1].value) || 0;
+                
+                if (credits > 0 && gpa > 0) {
+                    previousPoints += gpa * credits;
+                    previousCredits += credits;
+                    validSemesters++;
+                }
+            });
+            
+            // Calculate CGPA
+            const totalPoints = previousPoints + currentPoints;
+            const totalCredits = previousCredits + currentCredits;
+            
+            if (totalCredits > 0) {
+                const cgpa = (totalPoints / totalCredits).toFixed(2);
+                document.getElementById('cgpaDisplay').textContent = cgpa;
+                document.getElementById('currentSemGPA').textContent = currentSemGPA.toFixed(2);
+                document.getElementById('totalCGPACredits').textContent = totalCredits;
+                document.getElementById('semestersCompleted').textContent = validSemesters + (currentCredits > 0 ? 1 : 0);
+                document.getElementById('cgpa-results').style.display = 'block';
+            } else {
+                document.getElementById('cgpa-results').style.display = 'none';
+            }
+        }
+
+        // Target GPA Calculator
+        function calculateTargetGPA() {
+            const currentCGPA = parseFloat(document.getElementById('currentCGPA').value) || 0;
+            const creditsCompleted = parseFloat(document.getElementById('creditsCompleted').value) || 0;
+            const totalCourseCredits = parseFloat(document.getElementById('totalCourseCredits').value) || 0;
+            const targetCGPA = parseFloat(document.getElementById('targetCGPA').value) || 0;
+            const semestersRemaining = parseFloat(document.getElementById('semestersRemaining').value) || 0;
+            
+            if (currentCGPA > 0 && creditsCompleted > 0 && totalCourseCredits > 0 && targetCGPA > 0) {
+                const creditsRemaining = totalCourseCredits - creditsCompleted;
+                
+                if (creditsRemaining <= 0) {
+                    document.getElementById('target-results').style.display = 'none';
+                    return;
+                }
+                
+                const requiredGPA = ((targetCGPA * totalCourseCredits) - (currentCGPA * creditsCompleted)) / creditsRemaining;
+                
+                document.getElementById('requiredGPADisplay').textContent = requiredGPA.toFixed(2);
+                document.getElementById('creditsRemaining').textContent = creditsRemaining;
+                
+                if (semestersRemaining > 0) {
+                    const perSemGPA = requiredGPA;
+                    document.getElementById('perSemesterGPA').textContent = perSemGPA.toFixed(2);
+                } else {
+                    document.getElementById('perSemesterGPA').textContent = '--';
+                }
+                
+                // Difficulty assessment
+                const indicator = document.getElementById('difficultyIndicator');
+                const title = document.getElementById('difficultyTitle');
+                const message = document.getElementById('difficultyMessage');
+                
+                indicator.className = 'difficulty-indicator';
+                
+                if (requiredGPA <= 7) {
+                    indicator.classList.add('achievable');
+                    title.textContent = '✅ Highly Achievable!';
+                    message.textContent = 'You can reach your target with consistent effort. Keep up the good work!';
+                } else if (requiredGPA <= 9) {
+                    indicator.classList.add('achievable');
+                    title.textContent = '💪 Achievable with Focus';
+                    message.textContent = 'Your target is within reach! Stay dedicated and maintain strong performance.';
+                } else if (requiredGPA <= 10) {
+                    indicator.classList.add('challenging');
+                    title.textContent = '⚠️ Very Challenging';
+                    message.textContent = 'This requires exceptional performance in all remaining courses. Give it your best!';
+                } else {
+                    indicator.classList.add('impossible');
+                    title.textContent = '❌ Mathematically Impossible';
+                    message.textContent = 'This target cannot be achieved as it requires a GPA above 10. Consider adjusting your goal.';
+                }
+                
+                document.getElementById('target-results').style.display = 'block';
+            } else {
+                document.getElementById('target-results').style.display = 'none';
+            }
+        }
+
+        // Initialize with one subject
+        addSubject();
+    </script>
+</body>
+</html>
